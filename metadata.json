@@ -1,0 +1,6 @@
+{
+  "name": "EXAMFORGE - English Examination Platform",
+  "description": "A modern, professional English examination platform prototype for schools and vocational colleges with teacher exam builder, student testing interface, real-time timer, and analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

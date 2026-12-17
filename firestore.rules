@@ -1,0 +1,103 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email != null && (
+          request.auth.token.email == 'thanapipat161249@gmail.com' ||
+          request.auth.token.email == 'Thanapipat161249@gmail.com'
+        )) ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         getUserData().role == 'admin')
+      );
+    }
+
+    function isTeacher() {
+      return isSignedIn() && (
+        isAdmin() ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         getUserData().role == 'teacher')
+      );
+    }
+
+    // Default catch-all deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Health check / connection probe
+    match /test/connection {
+      allow read: if true;
+    }
+
+    // Users Collection (Admin can update roles, users can edit own profile)
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isOwner(userId) || isAdmin();
+      allow update: if isOwner(userId) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Teacher Requests Collection
+    match /teacher_requests/{requestId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin();
+    }
+
+    // Classes Collection (Vocational Classrooms)
+    match /classes/{classId} {
+      allow get, list: if isSignedIn();
+      allow create: if isTeacher();
+      allow update, delete: if isTeacher();
+    }
+
+    // Class Members Collection (Students joining classes)
+    match /class_members/{memberId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if isTeacher() || isAdmin();
+    }
+
+    // Exams Collection
+    match /exams/{examId} {
+      // Allow reading exams so students and teachers can load tests
+      allow get: if true;
+      allow list: if true;
+      allow create: if isTeacher();
+      allow update: if isTeacher();
+      allow delete: if isTeacher();
+    }
+
+    // Attempts Collection
+    match /attempts/{attemptId} {
+      // Anyone taking an exam can submit their score; logged-in users and teachers can view
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if true;
+      allow update: if isTeacher();
+      allow delete: if isTeacher();
+    }
+
+    // Question Bank Collection (Teachers only)
+    match /questionBank/{questionId} {
+      allow read: if isTeacher();
+      allow write: if isTeacher();
+    }
+  }
+}

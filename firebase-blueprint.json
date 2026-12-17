@@ -1,0 +1,172 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with role-based access for Nangrong Technical College (admin, teacher, student, pending_teacher)",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "name": { "type": "string", "description": "Full name of the user" },
+        "email": { "type": "string", "format": "email", "description": "User email address" },
+        "role": { "type": "string", "enum": ["admin", "teacher", "student", "pending_teacher"], "description": "Account role" },
+        "studentCode": { "type": "string", "description": "Student ID code (for vocational students)" },
+        "level": { "type": "string", "enum": ["ปวช.", "ปวส."], "description": "Vocational education level" },
+        "gradeGroup": { "type": "string", "description": "Classroom group e.g. ปวช.1/1, ปวส.1/1" },
+        "department": { "type": "string", "description": "Vocational department or major" },
+        "teacherCode": { "type": "string", "description": "Teacher identification code" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["uid", "name", "email", "role"]
+    },
+    "TeacherRequest": {
+      "title": "TeacherRequest",
+      "description": "Request submitted by instructors for teacher role approval at Nangrong Technical College",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Request record ID" },
+        "userId": { "type": "string", "description": "UID of requesting user" },
+        "name": { "type": "string", "description": "Teacher name" },
+        "email": { "type": "string", "format": "email", "description": "Teacher email" },
+        "department": { "type": "string", "description": "Vocational department" },
+        "teacherCode": { "type": "string", "description": "Teacher ID code" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"], "description": "Approval status" },
+        "requestedAt": { "type": "string", "format": "date-time", "description": "Timestamp when submitted" },
+        "reviewedAt": { "type": "string", "format": "date-time", "description": "Timestamp when reviewed" },
+        "reviewedBy": { "type": "string", "description": "Admin UID or email who reviewed" }
+      },
+      "required": ["userId", "name", "email", "status", "requestedAt"]
+    },
+    "Class": {
+      "title": "Class",
+      "description": "Vocational classroom (e.g. ปวช.1/1) created by teachers with unique 6-digit join code",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique classroom identifier" },
+        "name": { "type": "string", "description": "Classroom title e.g. ภาษาอังกฤษเพื่อการสื่อสาร ปวช.1/1" },
+        "code": { "type": "string", "description": "6-character unique join code e.g. NR6901" },
+        "level": { "type": "string", "enum": ["ปวช.", "ปวส."], "description": "Vocational educational level" },
+        "gradeGroup": { "type": "string", "description": "Classroom group e.g. ปวช.1/1, ปวส.1/1" },
+        "department": { "type": "string", "description": "Department name" },
+        "subject": { "type": "string", "description": "Course or subject name" },
+        "semester": { "type": "string", "description": "Academic semester e.g. 1/2569" },
+        "teacherId": { "type": "string", "description": "UID of teacher in charge" },
+        "teacherName": { "type": "string", "description": "Teacher name" },
+        "studentCount": { "type": "number", "description": "Count of approved students" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["name", "code", "level", "gradeGroup", "teacherId", "createdAt"]
+    },
+    "ClassMember": {
+      "title": "ClassMember",
+      "description": "Student enrollment in a vocational classroom",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Membership document ID" },
+        "classId": { "type": "string", "description": "Target class ID" },
+        "className": { "type": "string", "description": "Class title" },
+        "classCode": { "type": "string", "description": "6-digit code used to join" },
+        "studentId": { "type": "string", "description": "Student UID" },
+        "studentName": { "type": "string", "description": "Student full name" },
+        "studentCode": { "type": "string", "description": "Student ID code" },
+        "department": { "type": "string", "description": "Department name" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"], "description": "Membership status" },
+        "joinedAt": { "type": "string", "format": "date-time", "description": "Enrollment request timestamp" }
+      },
+      "required": ["classId", "studentId", "studentName", "status", "joinedAt"]
+    },
+    "Exam": {
+      "title": "Exam",
+      "description": "English examination definition with vocational settings, assigned classes, and questions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique examination identifier" },
+        "title": { "type": "string", "description": "Title of the examination" },
+        "description": { "type": "string", "description": "Description or student instructions" },
+        "topic": { "type": "string", "description": "English language topic" },
+        "durationMinutes": { "type": "number", "description": "Time limit in minutes" },
+        "accessCode": { "type": "string", "description": "Unique uppercase access code" },
+        "assignedClassIds": { "type": "array", "description": "Classroom IDs permitted to take this exam" },
+        "visibility": { "type": "string", "enum": ["immediate", "score_only"], "description": "Result visibility after submission" },
+        "status": { "type": "string", "enum": ["published", "draft", "closed"], "description": "Publishing status" },
+        "teacherId": { "type": "string", "description": "UID of the creator teacher" },
+        "teacherName": { "type": "string", "description": "Name of the creator teacher" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp created" },
+        "questions": { "type": "array", "description": "Array of multiple-choice question objects" }
+      },
+      "required": ["title", "accessCode", "durationMinutes", "status", "questions"]
+    },
+    "Attempt": {
+      "title": "Attempt",
+      "description": "Student examination attempt record and graded responses",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique attempt identifier" },
+        "studentId": { "type": "string", "description": "UID of the student" },
+        "studentName": { "type": "string", "description": "Name of the student" },
+        "studentCode": { "type": "string", "description": "Student ID code" },
+        "classId": { "type": "string", "description": "Class ID if taken under classroom" },
+        "className": { "type": "string", "description": "Classroom group" },
+        "department": { "type": "string", "description": "Department name" },
+        "examId": { "type": "string", "description": "ID of the associated exam" },
+        "examTitle": { "type": "string", "description": "Title of the exam at time of testing" },
+        "topic": { "type": "string", "description": "Topic of the exam" },
+        "score": { "type": "number", "description": "Calculated score points" },
+        "maxScore": { "type": "number", "description": "Maximum possible score" },
+        "percentage": { "type": "number", "description": "Percentage score 0-100" },
+        "correctCount": { "type": "number", "description": "Number of correct answers" },
+        "incorrectCount": { "type": "number", "description": "Number of incorrect/unanswered questions" },
+        "timeTakenSeconds": { "type": "number", "description": "Total seconds taken to complete" },
+        "submittedAt": { "type": "string", "format": "date-time", "description": "Submission timestamp" },
+        "answers": { "type": "object", "description": "Map of question index to chosen option index" }
+      },
+      "required": ["studentName", "examId", "score", "maxScore", "percentage", "submittedAt"]
+    },
+    "QuestionBankItem": {
+      "title": "QuestionBankItem",
+      "description": "Reusable question bank item created by teachers",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Question ID" },
+        "text": { "type": "string", "description": "Question text" },
+        "topic": { "type": "string", "description": "English topic" },
+        "points": { "type": "number", "description": "Default points" },
+        "options": { "type": "array", "description": "4 options" },
+        "correctAnswer": { "type": "number", "description": "Correct answer index (0-3)" },
+        "explanation": { "type": "string", "description": "Explanation rationale" },
+        "teacherId": { "type": "string", "description": "UID of teacher who saved the item" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["text", "options", "correctAnswer"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles storing name, email, role, and vocational details"
+    },
+    "/teacher_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/TeacherRequest" },
+      "description": "Requests from instructors awaiting Admin approval"
+    },
+    "/classes/{classId}": {
+      "schema": { "$ref": "#/entities/Class" },
+      "description": "Vocational classrooms managed by teachers"
+    },
+    "/class_members/{memberId}": {
+      "schema": { "$ref": "#/entities/ClassMember" },
+      "description": "Classroom membership and enrollment status for students"
+    },
+    "/exams/{examId}": {
+      "schema": { "$ref": "#/entities/Exam" },
+      "description": "Examinations created and published by teachers"
+    },
+    "/attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/Attempt" },
+      "description": "Student examination attempts and performance results"
+    },
+    "/questionBank/{questionId}": {
+      "schema": { "$ref": "#/entities/QuestionBankItem" },
+      "description": "Reusable question repository for teachers"
+    }
+  }
+}
